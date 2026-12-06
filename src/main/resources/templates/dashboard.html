@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>MeshPay | Offline Payment Prototype</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+        :root{--bg:#f4f7fb;--surface:#fff;--ink:#17233b;--muted:#71809a;--line:#e7edf5;--blue:#315efb;--blue2:#2048d8;--teal:#0eaa83;--green:#0a9b72;--amber:#d68a16;--red:#dc5353;--shadow:0 12px 34px rgba(29,53,93,.07);--radius:18px}
+        *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px}button,input,select{font:inherit}.app{max-width:1440px;margin:auto;padding:26px 34px 44px}
+        .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#315efb,#18b7a0);display:grid;place-items:center;color:white;box-shadow:0 8px 18px #315efb35}.brand-mark svg{width:24px;height:24px}.brand-name{font:800 19px Manrope,sans-serif;letter-spacing:-.5px}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}.top-actions{display:flex;align-items:center;gap:10px}.prototype-pill{display:flex;align-items:center;gap:8px;border:1px solid #bcebdc;background:#edfbf6;color:#087b5c;border-radius:30px;padding:9px 13px;font-size:12px;font-weight:700}.pulse{width:7px;height:7px;border-radius:50%;background:#0eaa83;box-shadow:0 0 0 4px #0eaa831c}.icon-btn{border:1px solid var(--line);background:white;color:var(--muted);width:38px;height:38px;border-radius:12px;cursor:pointer}
+        .hero{background:linear-gradient(115deg,#172d68 0%,#244bd0 58%,#2779c9 100%);border-radius:24px;padding:30px 34px;color:white;position:relative;overflow:hidden;box-shadow:0 18px 40px #254cbb25}.hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;right:8%;top:-220px;box-shadow:0 0 0 42px #ffffff08,0 0 0 84px #ffffff06}.hero-content{position:relative;z-index:1;max-width:760px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#c8d6ff;font-weight:700}.hero h1{font:800 clamp(25px,3vw,35px) Manrope,sans-serif;letter-spacing:-1.2px;margin:11px 0 9px}.hero p{color:#dbe5ff;line-height:1.65;margin:0;max-width:720px;font-size:14px}.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.hero-tags span{font-size:11px;padding:7px 10px;border:1px solid #ffffff30;background:#ffffff12;border-radius:30px;color:#f0f4ff}
+        .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 0 13px}.section-head h2{font:800 16px Manrope,sans-serif;margin:0;letter-spacing:-.3px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.step-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.step-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 12px #1e3a6507;min-height:110px;position:relative}.step-card.active{border-color:#cbd7ff;background:#f9faff}.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.step-icon{width:34px;height:34px;border-radius:11px;background:#eef2ff;color:var(--blue);display:grid;place-items:center}.step-icon svg{width:18px;height:18px}.step-no{font-size:10px;font-weight:800;color:#91a0b8;letter-spacing:.8px}.step-card h3{font:700 13px Manrope;margin:0 0 5px}.step-card p{font-size:11px;color:var(--muted);line-height:1.45;margin:0}
+        .main-grid{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(0,1.45fr);gap:16px;margin-top:17px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:19px 21px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-title{font:800 14px Manrope;margin:0}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}.panel-body{padding:20px 21px}.form-label{display:block;font-size:11px;font-weight:700;color:#52627c;margin:0 0 7px}.field{width:100%;border:1px solid #dfe6f0;background:#fbfcfe;border-radius:10px;padding:11px 12px;color:var(--ink);outline:none;transition:.2s}.field:focus{border-color:#8ba4ff;box-shadow:0 0 0 3px #315efb15}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field-wrap{margin-bottom:14px}.amount-wrap{position:relative}.amount-wrap span{position:absolute;left:13px;top:11px;color:#7d8ba2;font-weight:700}.amount-wrap input{padding-left:29px}.primary-btn,.secondary-btn,.danger-btn{border:0;border-radius:10px;padding:11px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:12px;cursor:pointer;transition:.18s}.primary-btn{background:var(--blue);color:white;width:100%;box-shadow:0 7px 14px #315efb25}.primary-btn:hover{background:var(--blue2);transform:translateY(-1px)}.secondary-btn{background:#eef2ff;color:#3154dc}.secondary-btn:hover{background:#e2e9ff}.danger-btn{background:#fff0f0;color:#c84747}.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hint{font-size:10px;color:var(--muted);line-height:1.5;margin:12px 0 0}.demo-note{margin-top:14px;padding:11px 12px;border-radius:10px;background:#f3f7ff;border:1px solid #e2eaff;color:#53678f;font-size:11px;line-height:1.5}.demo-note strong{color:#3154c9}
+        .network-panel .panel-body{padding:17px 20px}.network-legend{display:flex;gap:13px;flex-wrap:wrap;font-size:10px;color:var(--muted)}.legend-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}.network-map{background:linear-gradient(135deg,#f7f9ff,#f1f7ff);border:1px solid #e6edfb;border-radius:14px;padding:16px;min-height:180px;display:flex;flex-direction:column;justify-content:center;gap:14px}.network-flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.node{min-width:104px;background:white;border:1px solid #dfe7f4;border-radius:13px;padding:11px 10px;text-align:center;box-shadow:0 4px 12px #24446b0b}.node.bridge{border-color:#a8e5d2;background:#f1fcf8}.node-icon{width:31px;height:31px;margin:0 auto 6px;border-radius:10px;background:#eef2ff;color:#315efb;display:grid;place-items:center}.node.bridge .node-icon{background:#dcf7ed;color:#078663}.node-icon svg{width:17px;height:17px}.node strong{font-size:10px;display:block}.node small{font-size:9px;color:var(--muted);display:block;margin-top:3px}.flow-arrow{color:#91a3c1;font-size:18px;font-weight:700}.network-caption{text-align:center;color:#71809a;font-size:10px}.device-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}.device{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;min-width:0}.device.bridge{border-color:#bcebdc;background:#f6fdf9}.device-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.device-name{font-size:11px;font-weight:700;overflow-wrap:anywhere}.device-status{font-size:9px;font-weight:800;border-radius:20px;padding:4px 7px;white-space:nowrap}.badge-online{background:#dcf7ed;color:#078663}.badge-offline{background:#edf1f6;color:#6e7b90}.device-meta{font-size:10px;color:var(--muted);margin-top:7px}.packet-id{display:inline-block;margin:6px 3px 0 0;padding:3px 5px;border-radius:5px;background:#edf2ff;color:#5267a7;font:9px monospace}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.stat-label{font-size:10px;color:var(--muted);font-weight:600}.stat-value{font:800 20px Manrope;margin-top:5px;letter-spacing:-.5px}.stat-foot{font-size:10px;color:#8794a8;margin-top:3px}.data-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;margin-top:16px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;padding:11px 13px;color:#8290a5;font-size:9px;text-transform:uppercase;letter-spacing:.7px;background:#fafbfd;border-bottom:1px solid var(--line)}td{padding:12px 13px;border-bottom:1px solid #eef2f7;font-size:11px;color:#46546b}tbody tr:last-child td{border-bottom:0}.balance{font-weight:800;color:#0a9670;font-variant-numeric:tabular-nums}.status{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:800}.status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.status-SETTLED{background:#e6f8f1;color:#07845f}.status-REJECTED,.status-INVALID{background:#fff0f0;color:#ca4545}.status-DUPLICATE_DROPPED{background:#fff7e8;color:#b77a15}.empty{padding:25px;text-align:center;color:#97a3b5;font-size:11px}.log-panel{margin-top:16px}.log-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.log-box{background:#111c32;color:#c9d8f4;border-radius:12px;padding:13px 15px;font:10px/1.7 'SFMono-Regular',Consolas,monospace;max-height:180px;overflow:auto;white-space:pre-wrap}.log-placeholder{color:#8093b7}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;color:#94a0b3;font-size:10px}.footer strong{color:#65738b}.toast{position:fixed;right:24px;bottom:24px;background:#17233b;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translateY(0)}
+        @media(max-width:1000px){.app{padding:20px}.main-grid{grid-template-columns:1fr}.data-grid{grid-template-columns:1fr}.step-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.app{padding:14px}.hero{padding:23px 20px}.topbar{align-items:flex-start}.prototype-pill{font-size:10px}.step-grid{grid-template-columns:1fr 1fr;gap:8px}.step-card{padding:12px;min-height:120px}.form-grid{grid-template-columns:1fr}.device-list{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.panel-head,.panel-body{padding-left:15px;padding-right:15px}.network-flow{gap:5px}.node{min-width:88px;padding:9px 6px}.flow-arrow{font-size:14px}.brand-sub{max-width:160px}.top-actions .icon-btn{display:none}}
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h4l3-7 3 14 2-7h2"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></svg></div>
+            <div><div class="brand-name">MeshPay</div><div class="brand-sub">Offline payment network · Prototype</div></div>
+        </div>
+        <div class="top-actions"><div class="prototype-pill"><span class="pulse"></span> SIMULATION ACTIVE</div><button class="icon-btn" title="Refresh data" onclick="refresh()">↻</button></div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">A smarter way to stay connected</div>
+            <h1>Payments that travel beyond the internet.</h1>
+            <p>Demonstrating how an encrypted payment packet can move from device to device through a mesh network, until an internet-connected bridge forwards it to the backend.</p>
+            <div class="hero-tags"><span>◇ Device-to-device relay</span><span>▣ Encrypted packet</span><span>↗ Bridge upload</span><span>✓ Duplicate protection</span></div>
+        </div>
+    </section>
+
+    <div class="section-head"><div><h2>How the prototype works</h2><p>Follow these four steps to see the complete payment journey.</p></div></div>
+    <section class="step-grid">
+        <article class="step-card active"><div class="step-top"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div><span class="step-no">STEP 01</span></div><h3>Create payment</h3><p>Enter sender, receiver and amount to create an encrypted payment packet.</p></article>
+        <article class="step-card"><div class="step-top"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 11 10-5M7 13l10 5"/></svg></div><span class="step-no">STEP 02</span></div><h3>Relay through mesh</h3><p>Nearby virtual devices pass the packet along without needing internet.</p></article>
+        <article class="step-card"><div class="step-top"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M7 14l5-5 5 5M12 9V3"/></svg></div><span class="step-no">STEP 03</span></div><h3>Bridge to backend</h3><p>An internet-connected bridge uploads pending packets for processing.</p></article>
+        <article class="step-card"><div class="step-top"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></div><span class="step-no">STEP 04</span></div><h3>Settle & verify</h3><p>Backend checks duplicates, processes the demo payment and updates the ledger.</p></article>
+    </section>
+
+    <section class="main-grid">
+        <div class="panel">
+            <div class="panel-head"><div><h2 class="panel-title">Send a demo payment</h2><div class="panel-sub">Step 1 · Create a packet on the sender device</div></div><span class="step-icon">↗</span></div>
+            <div class="panel-body">
+                <div class="form-grid">
+                    <div class="field-wrap"><label class="form-label" for="senderVpa">FROM · SENDER</label><select class="field" id="senderVpa"><option>alice@demo</option><option>bob@demo</option><option>carol@demo</option></select></div>
+                    <div class="field-wrap"><label class="form-label" for="receiverVpa">TO · RECEIVER</label><select class="field" id="receiverVpa"><option>bob@demo</option><option>carol@demo</option><option>alice@demo</option><option>dave@demo</option></select></div>
+                </div>
+                <div class="form-grid">
+                    <div class="field-wrap"><label class="form-label" for="amount">PAYMENT AMOUNT</label><div class="amount-wrap"><span>₹</span><input class="field" type="number" id="amount" value="500" min="1" step="1" placeholder="Enter amount"></div></div>
+                    <div class="field-wrap"><label class="form-label" for="pin">DEMO PIN</label><input class="field" type="password" id="pin" value="1234" maxlength="4" inputmode="numeric" placeholder="4-digit PIN"></div>
+                </div>
+                <button class="primary-btn" id="sendBtn" onclick="sendPacket()">Create encrypted payment <span>→</span></button>
+                <div class="demo-note"><strong>Demo environment:</strong> This prototype simulates payment instructions and settlement. It does not transfer real money or connect to UPI/bank networks.</div>
+                <p class="hint">Tip: Create a payment first, then run one or more mesh rounds before uploading through the bridge.</p>
+            </div>
+        </div>
+
+        <div class="panel network-panel">
+            <div class="panel-head"><div><h2 class="panel-title">Live mesh network</h2><div class="panel-sub">See how a packet moves across virtual devices</div></div><div class="network-legend"><span><i class="legend-dot" style="background:#aab4c4"></i>Offline</span><span><i class="legend-dot" style="background:#0eaa83"></i>Internet bridge</span></div></div>
+            <div class="panel-body">
+                <div class="network-map">
+                    <div class="network-flow">
+                        <div class="node"><div class="node-icon">▣</div><strong>Sender phone</strong><small>Creates packet</small></div><span class="flow-arrow">⟶</span>
+                        <div class="node"><div class="node-icon">▣</div><strong>Relay devices</strong><small>Forward packet</small></div><span class="flow-arrow">⟶</span>
+                        <div class="node bridge"><div class="node-icon">⌁</div><strong>Bridge node</strong><small>Internet available</small></div>
+                    </div>
+                    <div class="network-caption">Conceptual flow · Actual device communication is simulated in this prototype</div>
+                </div>
+                <div class="section-head" style="margin:16px 0 10px"><div><h2 style="font-size:12px">Connected virtual devices</h2><p>Device status and packets currently held</p></div></div>
+                <div id="devices" class="device-list"><div class="empty">Loading virtual devices…</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-head"><div><h2>Run the payment journey</h2><p>Perform the next action in the simulation.</p></div></section>
+    <section class="panel"><div class="panel-body">
+        <div class="btn-row">
+            <button class="secondary-btn" onclick="gossip()">↻ &nbsp; Run mesh relay round</button>
+            <button class="secondary-btn" onclick="flushBridges()">⇧ &nbsp; Bridge uploads packets</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap"><p class="hint" style="margin:0">Mesh relay moves packets between virtual devices. Bridge upload sends available packets to the backend.</p><button class="danger-btn" onclick="resetMesh()">Reset simulation</button></div>
+    </div></section>
+
+    <section class="stats-grid">
+        <div class="stat"><div class="stat-label">VIRTUAL DEVICES</div><div class="stat-value" id="deviceCount">—</div><div class="stat-foot">Participating in this simulation</div></div>
+        <div class="stat"><div class="stat-label">PACKETS IN MESH</div><div class="stat-value" id="packetCount">—</div><div class="stat-foot">Currently held across devices</div></div>
+        <div class="stat"><div class="stat-label">DUPLICATE CACHE</div><div class="stat-value" id="cacheCount">—</div><div class="stat-foot">Packet fingerprints tracked</div></div>
+    </section>
+
+    <section class="data-grid">
+        <div class="panel"><div class="panel-head"><div><h2 class="panel-title">Demo account balances</h2><div class="panel-sub">Balances in the local demo database</div></div></div><div class="table-wrap"><table id="accounts-table"><thead><tr><th>UPI ID</th><th>Account holder</th><th>Balance</th></tr></thead><tbody><tr><td colspan="3" class="empty">Loading accounts…</td></tr></tbody></table></div></div>
+        <div class="panel"><div class="panel-head"><div><h2 class="panel-title">Transaction ledger</h2><div class="panel-sub">Latest payment outcomes recorded by the backend</div></div><span class="prototype-pill">DEMO RECORDS</span></div><div class="table-wrap"><table id="tx-table"><thead><tr><th>ID</th><th>From</th><th>To</th><th>Amount</th><th>Status</th><th>Bridge</th><th>Hops</th><th>Time</th></tr></thead><tbody><tr><td colspan="8" class="empty">No transactions yet. Create a payment to begin.</td></tr></tbody></table></div></div>
+    </section>
+
+    <section class="panel log-panel"><div class="panel-head"><div><h2 class="panel-title">System activity</h2><div class="panel-sub">A readable timeline of actions performed during the demo</div></div><div class="log-toolbar"><span class="prototype-pill"><span class="pulse"></span> LIVE LOG</span><button class="icon-btn" onclick="clearLog()" title="Clear log">⌫</button></div></div><div class="panel-body"><div id="log" class="log-box"><span class="log-placeholder">Waiting for your first action…</span></div></div></section>
+
+    <footer class="footer"><span><strong>MeshPay</strong> · Offline payment network prototype</span><span>Educational simulation · No real UPI or bank transaction is performed</span></footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+let toastTimer;
+function showToast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
+function log(msg){const el=document.getElementById('log');const line='['+new Date().toLocaleTimeString()+'] '+msg;if(el.querySelector('.log-placeholder'))el.textContent='';el.textContent=line+'\n'+el.textContent}
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(url,options={}){const response=await fetch(url,options);if(!response.ok){let detail='Request failed ('+response.status+')';try{const body=await response.json();detail=body.message||body.error||detail}catch(e){}throw new Error(detail)}return response.json()}
+async function refresh(){try{
+    const m=await api('/api/mesh/state');const devicesDiv=document.getElementById('devices');
+    devicesDiv.innerHTML=m.devices.map(d=>`<div class="device ${d.hasInternet?'bridge':''}"><div class="device-top"><span class="device-name">${safe(d.deviceId)}</span><span class="device-status ${d.hasInternet?'badge-online':'badge-offline'}">${d.hasInternet?'● INTERNET':'● OFFLINE'}</span></div><div class="device-meta">${d.packetCount} packet(s) stored</div><div>${d.packetIds.map(id=>`<span class="packet-id">${safe(id)}</span>`).join('')}</div></div>`).join('')||'<div class="empty">No virtual devices available.</div>';
+    const totalPackets=m.devices.reduce((sum,d)=>sum+Number(d.packetCount||0),0);document.getElementById('deviceCount').textContent=m.devices.length;document.getElementById('packetCount').textContent=totalPackets;document.getElementById('cacheCount').textContent=m.idempotencyCacheSize;document.getElementById('cacheInfo')?.remove();
+    const accs=await api('/api/accounts');document.querySelector('#accounts-table tbody').innerHTML=accs.map(a=>`<tr><td><strong>${safe(a.vpa)}</strong></td><td>${safe(a.holderName)}</td><td class="balance">₹${Number(a.balance).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No accounts found.</td></tr>';
+    const txs=await api('/api/transactions');document.querySelector('#tx-table tbody').innerHTML=txs.map(t=>`<tr><td>#${safe(t.id)}</td><td>${safe(t.senderVpa)}</td><td>${safe(t.receiverVpa)}</td><td class="balance">₹${Number(t.amount).toFixed(2)}</td><td><span class="status status-${safe(t.status)}">${safe(String(t.status).replaceAll('_',' '))}</span></td><td>${safe(t.bridgeNodeId||'—')}</td><td>${safe(t.hopCount??'—')}</td><td>${t.settledAt?new Date(t.settledAt).toLocaleTimeString():'—'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No transactions yet. Create a payment to begin.</td></tr>';
+  }catch(error){console.error(error);showToast('Could not refresh dashboard: '+error.message)}}
+async function sendPacket(){const sender=document.getElementById('senderVpa').value,receiver=document.getElementById('receiverVpa').value,amount=Number(document.getElementById('amount').value),pin=document.getElementById('pin').value;if(sender===receiver){showToast('Sender and receiver must be different.');return}if(!Number.isFinite(amount)||amount<=0){showToast('Enter a valid payment amount.');return}if(!pin){showToast('Enter the demo PIN.');return}const btn=document.getElementById('sendBtn');btn.disabled=true;btn.textContent='Creating encrypted packet…';try{const r=await api('/api/demo/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senderVpa:sender,receiverVpa:receiver,amount,pin,ttl:5,startDevice:'phone-alice'})});log(`Payment packet ${r.packetId.substring(0,8)} created for ₹${amount.toFixed(2)} (${sender} → ${receiver}).`);log(`Encrypted packet injected at ${r.injectedAt}; initial TTL ${r.ttl}.`);showToast('Payment packet created and added to the mesh.');await refresh()}catch(e){showToast('Payment creation failed: '+e.message);log('ERROR: '+e.message)}finally{btn.disabled=false;btn.innerHTML='Create encrypted payment <span>→</span>'}}
+async function gossip(){try{const r=await api('/api/mesh/gossip',{method:'POST'});log(`Mesh relay round completed: ${r.transfers} packet transfer(s).`);log('Device packet counts: '+JSON.stringify(r.deviceCounts));showToast(`Mesh relay completed · ${r.transfers} transfer(s)`);await refresh()}catch(e){showToast('Mesh relay failed: '+e.message);log('ERROR: '+e.message)}}
+async function flushBridges(){try{const r=await api('/api/mesh/flush',{method:'POST'});log(`Bridge upload finished. ${r.uploadsAttempted} upload attempt(s).`);r.results.forEach(res=>log(`${res.bridgeNode}: packet ${res.packetId} → ${res.outcome}${res.reason?' ('+res.reason+')':''}`));showToast('Bridge upload process completed. Check the ledger for results.');await refresh()}catch(e){showToast('Bridge upload failed: '+e.message);log('ERROR: '+e.message)}}
+async function resetMesh(){if(!confirm('Reset the mesh simulation and duplicate cache?'))return;try{await api('/api/mesh/reset',{method:'POST'});log('Mesh devices and idempotency cache were reset.');showToast('Simulation reset.');await refresh()}catch(e){showToast('Reset failed: '+e.message)}}
+function clearLog(){document.getElementById('log').innerHTML='<span class="log-placeholder">Activity log cleared. Ready for the next action…</span>'}
+refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>
